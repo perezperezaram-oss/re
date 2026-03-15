@@ -1,0 +1,8 @@
+{
+  "name": "SignCraft Pro",
+  "description": "Professional signage design and animation tool powered by Gemini AI. Generate high-quality signage images and animate them into cinematic videos.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ]
+}

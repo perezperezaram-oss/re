@@ -1,0 +1,62 @@
+{
+  "entities": {
+    "Quotation": {
+      "title": "Quotation",
+      "description": "LED Signage price quotation",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "width": { "type": "number" },
+        "height": { "type": "number" },
+        "pixelPitch": { "type": "string", "enum": ["P2", "P3", "P4", "P5", "P6", "P8", "P10"] },
+        "installation": { "type": "string", "enum": ["indoor", "outdoor", "semi-outdoor"] },
+        "features": { "type": "array", "items": { "type": "string" } },
+        "totalPrice": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "width", "height", "pixelPitch", "installation", "totalPrice"]
+    },
+    "Facade": {
+      "title": "Facade",
+      "description": "AI-generated facade visualization",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "buildingType": { "type": "string" },
+        "ledPosition": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "prompt": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "imageUrl", "prompt"]
+    },
+    "Video": {
+      "title": "Video",
+      "description": "AI-generated signage animation",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "prompt": { "type": "string" },
+        "videoUrl": { "type": "string" },
+        "duration": { "type": "number" },
+        "aspectRatio": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "videoUrl", "prompt"]
+    }
+  },
+  "firestore": {
+    "quotations": {
+      "schema": "Quotation",
+      "description": "Collection of price quotations"
+    },
+    "facades": {
+      "schema": "Facade",
+      "description": "Collection of facade visualizations"
+    },
+    "videos": {
+      "schema": "Video",
+      "description": "Collection of signage animations"
+    }
+  }
+}

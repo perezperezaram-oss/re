@@ -1,0 +1,114 @@
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// Collection: quotations
+// Document ID: auto-generated
+// Fields:
+//   - userId: string (required) - Owner of the quotation
+//   - width: number (required) - Width in meters
+//   - height: number (required) - Height in meters
+//   - pixelPitch: string (required) - P2, P3, etc.
+//   - installation: string (required) - indoor, outdoor, etc.
+//   - features: list (optional) - Additional features
+//   - totalPrice: number (required) - Calculated price
+//   - createdAt: timestamp (required) - Creation time
+//
+// Collection: facades
+// Document ID: auto-generated
+// Fields:
+//   - userId: string (required) - Owner of the facade
+//   - buildingType: string (optional) - Type of building
+//   - ledPosition: string (optional) - Position of LED
+//   - imageUrl: string (required) - URL of the generated image
+//   - prompt: string (required) - Prompt used for generation
+//   - createdAt: timestamp (required) - Creation time
+//
+// Collection: videos
+// Document ID: auto-generated
+// Fields:
+//   - userId: string (required) - Owner of the video
+//   - prompt: string (required) - Prompt used for generation
+//   - videoUrl: string (required) - URL of the generated video
+//   - duration: number (optional) - Duration in seconds
+//   - aspectRatio: string (optional) - Aspect ratio
+//   - createdAt: timestamp (required) - Creation time
+//
+// ===============================================================
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+    
+    function isDocOwner() {
+      return isAuthenticated() && request.auth.uid == resource.data.userId;
+    }
+    
+    function isAdmin() {
+      return isAuthenticated() && 
+        (request.auth.token.email == "perezperezaram@gmail.com" && request.auth.token.email_verified == true);
+    }
+
+    function isValidQuotation(data) {
+      return data.userId is string &&
+             data.width is number && data.width > 0 &&
+             data.height is number && data.height > 0 &&
+             data.pixelPitch in ['P2', 'P3', 'P4', 'P5', 'P6', 'P8', 'P10'] &&
+             data.installation in ['indoor', 'outdoor', 'semi-outdoor'] &&
+             data.totalPrice is number && data.totalPrice >= 0;
+    }
+
+    function isValidFacade(data) {
+      return data.userId is string &&
+             data.imageUrl is string && data.imageUrl.size() < 2000000 && // Base64 or URL
+             data.prompt is string && data.prompt.size() < 1000;
+    }
+
+    function isValidVideo(data) {
+      return data.userId is string &&
+             data.videoUrl is string && data.videoUrl.size() < 2000 &&
+             data.prompt is string && data.prompt.size() < 1000;
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /quotations/{quotationId} {
+      allow read: if isDocOwner() || isAdmin();
+      allow create: if isAuthenticated() && isValidQuotation(request.resource.data) && (isOwner(request.resource.data.userId) || isAdmin());
+      allow update: if false; // Quotations are usually immutable records
+      allow delete: if isDocOwner() || isAdmin();
+    }
+
+    match /facades/{facadeId} {
+      allow read: if isDocOwner() || isAdmin();
+      allow create: if isAuthenticated() && isValidFacade(request.resource.data) && (isOwner(request.resource.data.userId) || isAdmin());
+      allow update: if false;
+      allow delete: if isDocOwner() || isAdmin();
+    }
+
+    match /videos/{videoId} {
+      allow read: if isDocOwner() || isAdmin();
+      allow create: if isAuthenticated() && isValidVideo(request.resource.data) && (isOwner(request.resource.data.userId) || isAdmin());
+      allow update: if false;
+      allow delete: if isDocOwner() || isAdmin();
+    }
+
+    match /users/{userId} {
+      allow read, write: if isOwner(userId) || isAdmin();
+    }
+  }
+}
